@@ -34,9 +34,7 @@ local function CandidateItems(items, refloot, unitid)
 
   local found = {}
   for _, itemid in ipairs(direct) do found[itemid] = items[itemid] end
-  for _, ref in ipairs(refs) do
-    for _, itemid in ipairs(DataStore.with(items, "R", ref)) do found[itemid] = items[itemid] end
-  end
+  for _, itemid in ipairs(DataStore.with(items, "R", refs)) do found[itemid] = items[itemid] end
   return found
 end
 
