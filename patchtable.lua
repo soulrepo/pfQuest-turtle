@@ -5,6 +5,12 @@ local noloc = { "items", "quests", "objects", "units" }
 
 -- Patch databases to merge TurtleWoW data
 local function patchtable(base, diff)
+  -- benilla-octo's data store: these records are not in Lua memory
+  if DataStore and DataStore.ids(diff) then
+    DataStore.merge(base, diff)
+    return true
+  end
+
   for k, v in pairs(diff) do
     if type(v) == "string" and v == "_" then
       base[k] = nil
@@ -25,7 +31,9 @@ end
 local loc_core, loc_update
 for _, db in pairs(dbs) do
   if pfDB[db]["data-turtle"] then
-    patchtable(pfDB[db]["data"], pfDB[db]["data-turtle"])
+    if patchtable(pfDB[db]["data"], pfDB[db]["data-turtle"]) then
+      pfDB[db]["data-turtle"] = nil
+    end
   end
 
   for loc, _ in pairs(pfDB.locales) do
@@ -78,10 +86,17 @@ local function IsReferenceToken(item, reference)
   return hasSources
 end
 
-for id, reference in pairs(pfDB["refloot"]["data"]) do
+for id, reference in (DataStore and DataStore.pairs or pairs)(pfDB["refloot"]["data"]) do
   local item = pfDB["items"]["data"][id]
   if item and IsReferenceToken(item, reference) then
     item["reference-token"] = true
+  end
+end
+
+-- All changes to these records are made: from here on a store keeps none it has read
+if DataStore then
+  for _, db in pairs({ "items", "units", "objects", "refloot" }) do
+    DataStore.seal(pfDB[db]["data"])
   end
 end
 

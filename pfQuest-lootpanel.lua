@@ -25,6 +25,21 @@ local function CountEntries(t)
   return n
 end
 
+-- The items a unit can drop itself or through a reference: all that a data store finds, or
+-- every item where the records are plain tables.
+local function CandidateItems(items, refloot, unitid)
+  local direct = DataStore and DataStore.with(items, "U", unitid)
+  local refs = DataStore and DataStore.with(refloot, "U", unitid)
+  if not direct or not refs then return items end
+
+  local found = {}
+  for _, itemid in ipairs(direct) do found[itemid] = items[itemid] end
+  for _, ref in ipairs(refs) do
+    for _, itemid in ipairs(DataStore.with(items, "R", ref)) do found[itemid] = items[itemid] end
+  end
+  return found
+end
+
 local function BuildDropsForUnit(unitid)
   unitid = tonumber(unitid) or unitid
   local cached = unitDropsCache[unitid]
@@ -35,7 +50,7 @@ local function BuildDropsForUnit(unitid)
   local list = {}
   local seen = {}
 
-  for itemid, item in pairs(items) do
+  for itemid, item in pairs(CandidateItems(items, refloot, unitid)) do
     if not item["reference-token"] and item["U"] and item["U"][unitid] and not seen[itemid] then
       seen[itemid] = true
       local sourceCount = CountEntries(item["U"])

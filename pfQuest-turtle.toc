@@ -6,6 +6,7 @@
 ## Version: 1.0.39
 ## Dependencies: pfQuest
 ## SavedVariables: pfQuest_turtlecount
+## X-DataStore: db\items-turtle.lua, db\units-turtle.lua, db\objects-turtle.lua, db\refloot-turtle.lua
 
 init\data-turtle.xml
 init\enUS-turtle.xml
