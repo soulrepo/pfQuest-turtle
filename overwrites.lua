@@ -77,12 +77,6 @@ do -- item use requirements
 end
 
 do -- units/npcs
-  -- "Stinky" Ignatz and both faction variants of his escort quest were
-  -- removed from Turtle WoW.
-  pfDB["units"]["data-turtle"][4880] = "_"
-
-  -- Kex Blowmaster was removed from the Southern Barrens.
-  pfDB["units"]["data-turtle"][60443] = "_"
 
   -- Interacting with the Mysterious Glittering Object summons Kheyna
   -- Spinpistol, who completes A Letter From a Friend and offers the follow-up.
@@ -153,10 +147,6 @@ do -- units/npcs
 end
 
 do -- quests
-  -- Removed Alliance/Horde variants of Stinky's Escape.
-  pfDB["quests"]["data-turtle"][1222] = "_"
-  pfDB["quests"]["data-turtle"][1270] = "_"
-
   -- The Missing Diplomat (1265) completes its search step at Sentry Point.
   -- The extracted row omitted the exploration trigger, leaving only the
   -- later Archmage Tervosh hand-in visible to routing.
@@ -258,12 +248,6 @@ do -- quests
 
   -- Tainted Rune is the Dwarf Warlock introduction.
   pfDB["quests"]["data-turtle"][42045]["class"] = 256
-
-  -- Kex Blowmaster and his Horde quest chain were removed from the game.
-  -- The underscore sentinel tells patchtable to delete extracted overlay rows.
-  for _, questID in pairs({ 40130, 40131, 40133, 41102, 41104 }) do
-    pfDB["quests"]["data-turtle"][questID] = "_"
-  end
 
   -- Replace School Assistance script triggers with the four children.
   pfDB["quests"]["data-turtle"][41637]["obj"]["U"] = { 62300, 62301, 62302, 62303 }
@@ -1514,3 +1498,153 @@ end
 -- Use the documented 40% for Bonepicker until Raven's rate is confirmed.
 local gizzard = pfDB.items["data-turtle"] and pfDB.items["data-turtle"][8396]
 if gizzard and gizzard.U then gizzard.U[5983] = 40 end
+
+
+do -- OctoWoW only. Checked against octowow.st/db (2026-12-25).
+  -- Quests with no record on OctoWoW. 41956-41961 are "Bounty: Head of ..." there.
+  local removed = {
+    9333, 9334, 9335, 9336, 9337, 9343, 20006,
+    39977, 39978, 39979, 40051, 40052, 40053, 40054, 40055, 40056, 40795,
+    41394, 41395, 41396, 41397, 41398, 41399, 41416, 41433, 41450, 41467,
+    41484, 41517, 41572, 41573, 41574, 41575, 41576, 41577, 41578, 41579,
+    41580, 41581, 41582, 41583, 41584, 41585, 41586, 41587, 41588, 41589,
+    41590, 41591, 41592, 41593, 41594, 41595, 41596, 41597, 41598, 41599,
+    41600, 41601, 41602, 41603, 41604, 41605, 41606, 41607, 41608, 41609,
+    41610, 41611, 41612, 41613, 41614, 41615, 41616, 41617, 41618, 41619,
+    41620, 41621, 41622, 41623, 41624, 41625, 41626, 41627, 41628, 41629,
+    41630, 41631, 41632, 41633, 41649, 41650, 41651, 41652, 41713, 41714,
+    41715, 41743, 41744, 41745, 41775, 41776, 41777, 41860, 41861, 41896,
+    41900, 41901, 41902, 41903, 41904, 41923, 41924, 41925, 41926, 41927,
+    41928, 41929, 41930, 41931, 41932, 41933, 41934, 41937, 41956, 41957,
+    41958, 41959, 41960, 41961, 41962, 41963, 41964, 41965, 41966, 42002,
+    42003, 42004, 42005, 42009, 42021, 42022, 42023, 42024, 42025, 42026,
+    42027, 42028, 42029, 42030, 42031, 42032, 42033, 42034, 42035, 42036,
+    55100, 55101, 80745,
+  }
+  for _, id in pairs(removed) do
+    if pfDB["quests"]["data-turtle"] then pfDB["quests"]["data-turtle"][id] = "_" end
+    for _, loc in pairs({ "enUS", "deDE", "esES", "ptBR", "ruRU", "zhCN" }) do
+      if pfDB["quests"][loc .. "-turtle"] then pfDB["quests"][loc .. "-turtle"][id] = "_" end
+    end
+  end
+
+  local quests = pfDB["quests"]["data-turtle"]
+  local units = pfDB["units"]["data-turtle"]
+  local unitnames = pfDB["units"]["enUS-turtle"]
+  local questnames = pfDB["quests"]["enUS-turtle"]
+
+  local function Set(id, values)
+    local quest = quests and quests[id]
+    if type(quest) ~= "table" then return end
+    for key, value in pairs(values) do quest[key] = value end
+  end
+
+  -- Master Craftsman T'kalpa. Position converted from the site's map,
+  -- calibrated on 16 neighbouring NPCs.
+  units[62864] = { ["coords"] = { { 62.7, 66.1, 5642, 300 } }, ["fac"] = "AH", ["lvl"] = "48" }
+  unitnames[62864] = "Master Craftsman T'kalpa"
+
+  -- Missing or wrong quest givers and turn-ins
+  Set(41922, { ["start"] = { ["U"] = { 62863 } }, ["end"] = { ["U"] = { 91781 } } }) -- Homecoming
+  Set(41954, { ["start"] = { ["U"] = { 62864 } }, ["end"] = { ["U"] = { 62864 } },
+    ["obj"] = { ["I"] = { 15061, 8348, 15054 } } })                                  -- Skills of an Unknown World
+  Set(41955, { ["start"] = { ["U"] = { 62864 } }, ["end"] = { ["U"] = { 62864 } } }) -- Tricolored Hide-ra
+  Set(40545, { ["start"] = { ["U"] = { 9660 } } })                                   -- Nat Pagle, Murloc Expert
+  Set(41692, { ["start"] = { ["U"] = { 62455 }, ["O"] = { 2020177 } } })             -- Assessing The Situation
+  Set(41868, { ["end"] = { ["U"] = { 62422 } } })                                    -- Shadow Curse
+
+  -- Missing objectives
+  Set(41936, { ["obj"] = { ["I"] = { 42181 } } })                    -- Twisting Rift Crystal
+  Set(41941, { ["obj"] = { ["I"] = { 42211 } } })                    -- Duality of Flame
+  Set(41943, { ["obj"] = { ["U"] = { 12236, 13282 } } })             -- Foul Waters
+  Set(41953, { ["obj"] = { ["I"] = { 42224 } } })                    -- Draenethyst Recovery
+  Set(41984, { ["obj"] = { ["I"] = { 19221, 33377, 42123 } } })      -- Restocking for Vacation
+  Set(42008, { ["obj"] = { ["I"] = { 42300 } } })                    -- The Finest Pelt
+  Set(42041, { ["min"] = 35, ["obj"] = { ["I"] = { 42152, 42115, 42155, 133 } } }) -- To Survive in the Jungle
+  Set(41312, { ["obj"] = { ["I"] = { 41371, 41373, 41397, 41445 } } }) -- Restoration
+
+  -- Required levels
+  for _, id in pairs({ 41644, 41645, 41646, 41647, 41648 }) do Set(id, { ["min"] = 22 }) end
+  Set(41787, { ["min"] = 32 }) -- Heart of Darkness
+
+  -- Midsummer: Stealing ... Flame, A Thief's Reward
+  for _, id in pairs({ 9324, 9325, 9326, 9330, 9331, 9332, 9339, 9365 }) do
+    Set(id, { ["lvl"] = 1, ["min"] = 1 })
+  end
+
+  -- Class restrictions
+  Set(5626, { ["class"] = 16 }) -- In Favor of the Light
+  Set(8316, { ["class"] = 1 })  -- Armaments of War
+
+  -- Prerequisites: 41979 -> 41980 -> 41981
+  Set(41980, { ["pre"] = { 41979 } })
+  Set(41981, { ["pre"] = { 41980 } })
+
+  -- Titles and text (pfQuest matches the quest log by title)
+  if type(questnames[41797]) == "table" then questnames[41797]["T"] = "A Dear Friend" end
+  if type(questnames[70001]) == "table" then
+    questnames[70001]["T"] = "The Hexxer's Ward"
+    questnames[70001]["O"] = "Bring a Hexxer's Ward to Archmage Xylem."
+  end
+
+  -- Quests that start or end at world objects (links lost by the extractor)
+  Set(136, { ["end"] = { ["O"] = { 35 } } }) -- Captain Sander's Hidden Treasure
+  Set(138, { ["start"] = { ["O"] = { 35 } }, ["end"] = { ["O"] = { 36 } } }) -- Captain Sander's Hidden Treasure
+  Set(139, { ["start"] = { ["O"] = { 36 } }, ["end"] = { ["O"] = { 34 } } }) -- Captain Sander's Hidden Treasure
+  Set(140, { ["start"] = { ["O"] = { 34 } }, ["end"] = { ["O"] = { 33 } } }) -- Captain Sander's Hidden Treasure
+  Set(624, { ["end"] = { ["O"] = { 2553 } } }) -- Cortello's Riddle
+  Set(625, { ["start"] = { ["O"] = { 2553 } }, ["end"] = { ["O"] = { 2555 } } }) -- Cortello's Riddle
+  Set(626, { ["start"] = { ["O"] = { 2555 } }, ["end"] = { ["O"] = { 2556 } } }) -- Cortello's Riddle
+  Set(635, { ["end"] = { ["O"] = { 138492 } } }) -- Crystal in the Mountains
+  Set(894, { ["end"] = { ["O"] = { 4141 } } }) -- Samophlange
+  Set(902, { ["start"] = { ["O"] = { 4141 } } }) -- Samophlange
+  Set(1190, { ["end"] = { ["O"] = { 20805 } } }) -- Keeping Pace
+  Set(1194, { ["start"] = { ["O"] = { 20805 } } }) -- Rizzle's Schematics
+  Set(2278, { ["start"] = { ["O"] = { 131474 } }, ["end"] = { ["O"] = { 131474 } } }) -- The Platinum Discs
+  Set(2701, { ["end"] = { ["O"] = { 141980 } } }) -- Heroes of Old
+  Set(2945, { ["end"] = { ["O"] = { 142487 } } }) -- Grime-Encrusted Ring
+  Set(2952, { ["start"] = { ["O"] = { 142487 } }, ["end"] = { ["O"] = { 142487 } } }) -- The Sparklematic 5200!
+  Set(3373, { ["end"] = { ["O"] = { 148512 } } }) -- The Essence of Eranikus
+  Set(3381, { ["start"] = { ["U"] = { 8395 } }, ["end"] = { ["U"] = { 8395 } } }) -- A Meeting with the Master
+  Set(3446, { ["end"] = { ["O"] = { 148836 } } }) -- Into the Depths
+  Set(3454, { ["end"] = { ["O"] = { 149047 } } }) -- The Torch of Retribution
+  Set(3481, { ["start"] = { ["O"] = { 149502 } }, ["end"] = { ["O"] = { 149502 } } }) -- Trinkets...
+  Set(3913, { ["end"] = { ["O"] = { 148504 } } }) -- A Grave Situation
+  Set(3914, { ["start"] = { ["O"] = { 148504 } } }) -- Linken's Sword
+  Set(4451, { ["end"] = { ["O"] = { 173265 } } }) -- The Key to Freedom
+  Set(4605, { ["start"] = { ["O"] = { 175084 } }, ["end"] = { ["O"] = { 175084 } } }) -- The Sparklematic 5200!
+  Set(4606, { ["start"] = { ["O"] = { 175085 } }, ["end"] = { ["O"] = { 175085 } } }) -- The Sparklematic 5200!
+  Set(5021, { ["end"] = { ["O"] = { 175894 } } }) -- Better Late Than Never
+  Set(5058, { ["start"] = { ["O"] = { 175926 } }, ["end"] = { ["O"] = { 175926 } } }) -- Mrs. Dalson's Diary
+  Set(5084, { ["end"] = { ["O"] = { 176091 } } }) -- Falling to Corruption
+  Set(5085, { ["start"] = { ["O"] = { 176091 } } }) -- Mystery Goo
+  Set(5164, { ["end"] = { ["O"] = { 176192 } } }) -- Catalogue of the Wayward
+  Set(5265, { ["end"] = { ["O"] = { 176317 } } }) -- The Argent Hold
+  Set(5463, { ["end"] = { ["O"] = { 176631 } } }) -- Menethil's Gift
+  Set(5464, { ["start"] = { ["O"] = { 176631 } } }) -- Menethil's Gift
+  Set(5942, { ["end"] = { ["O"] = { 177544 } } }) -- Hidden Treasures
+  Set(7761, { ["end"] = { ["O"] = { 179880 } } }) -- Blackhand's Command
+  Set(7937, { ["end"] = { ["O"] = { 180025 } } }) -- Your Fortune Awaits You...
+  Set(7938, { ["end"] = { ["O"] = { 180024 } } }) -- Your Fortune Awaits You...
+  Set(7944, { ["end"] = { ["O"] = { 180055 } } }) -- Your Fortune Awaits You...
+  Set(7945, { ["end"] = { ["O"] = { 180056 } } }) -- Your Fortune Awaits You...
+  Set(8744, { ["start"] = { ["O"] = { 180743 } }, ["end"] = { ["O"] = { 180743 } } }) -- A Carefully Wrapped Present
+  Set(8767, { ["start"] = { ["O"] = { 180746 } }, ["end"] = { ["O"] = { 180746 } } }) -- A Gently Shaken Gift
+  Set(8768, { ["start"] = { ["O"] = { 180747 } }, ["end"] = { ["O"] = { 180747 } } }) -- A Gaily Wrapped Present
+  Set(8769, { ["start"] = { ["O"] = { 180748 } }, ["end"] = { ["O"] = { 180748 } } }) -- A Ticking Present
+  Set(8788, { ["start"] = { ["O"] = { 180746 } }, ["end"] = { ["O"] = { 180746 } } }) -- A Gently Shaken Gift
+  Set(8803, { ["start"] = { ["O"] = { 180793 } }, ["end"] = { ["O"] = { 180793 } } }) -- A Festive Gift
+  Set(9029, { ["start"] = { ["O"] = { 181073 } }, ["end"] = { ["O"] = { 181073 } } }) -- A Bubbling Cauldron
+  Set(717, { ["obj"] = { ["I"] = { 4615, 4640, 4645 } } })  -- Tremors of the Earth
+  Set(793, { ["obj"] = { ["I"] = { 4615, 4640, 4645 } } })  -- Broken Alliances
+  Set(1046, { ["obj"] = { ["I"] = { 5388, 5462 } } })       -- Raene's Cleansing
+
+  -- Oink, Oink! (https://octowow.st/db/?quest=700001)
+  units[900200] = { ["coords"] = { { 23.7, 58.4, 12, 300 }, { 34.2, 52.1, 85, 300 } }, ["fac"] = "AH", ["lvl"] = "1" }
+  unitnames[900200] = "Pig"
+  quests[700001] = {
+    ["start"] = { ["U"] = { 900200 } }, ["end"] = { ["U"] = { 900200 } },
+    ["obj"] = { ["I"] = { 4608 } }, ["lvl"] = 1, ["min"] = 1,
+  }
+  questnames[700001] = { ["T"] = "Oink, Oink!", ["O"] = "Bring 1 Raw Black Truffle to the Pig in Elwynn Forest.", ["D"] = "" }
+end
